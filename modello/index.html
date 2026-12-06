@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Modello 3D · Piazzetta di via G. da Procida, Palermo</title>
+<meta name="description" content="Il modello 3D navigabile della proposta di piazzetta pedonale in via G. da Procida, fra via Calderai e via Livorno, a Palermo: com’è oggi e come sarebbe.">
+<link rel="stylesheet" href="visore.css">
+</head>
+<body>
+<main class="visore" id="visore">
+  <canvas class="tela" id="tela" tabindex="0" aria-label="Modello 3D della piazzetta. Trascina per girare intorno, usa la rotella o due dita per avvicinarti, il tasto destro o due dita per spostarti. Con il modello selezionato, le frecce spostano la vista."></canvas>
+
+  <header class="testata cornice">
+    <a class="testata__torna" href="../index.html"><span aria-hidden="true">←</span> Torna alla proposta</a>
+    <h1 class="testata__titolo"><span class="testata__luogo">Via G. da Procida, Palermo</span> Modello 3D della piazzetta</h1>
+    <p class="testata__nota">Proposta preliminare – modello di studio, dicembre 2026</p>
+  </header>
+
+  <div class="interruttore" role="group" aria-label="Com’è il luogo">
+    <button type="button" class="interruttore__tasto" data-stato="oggi" aria-pressed="false">Oggi</button>
+    <button type="button" class="interruttore__tasto" data-stato="piazzetta" aria-pressed="true">Con la piazzetta</button>
+  </div>
+
+  <div class="avviso" id="avviso" role="status" aria-live="polite"></div>
+
+  <button type="button" class="apri-comandi" id="apri-comandi" aria-expanded="false" aria-controls="comandi">Comandi</button>
+
+  <aside class="comandi cornice" id="comandi" aria-label="Comandi del modello">
+    <button type="button" class="comandi__chiudi" id="chiudi-comandi">Chiudi i comandi</button>
+    <section class="gruppo" aria-labelledby="t-viste">
+      <h2 class="gruppo__titolo" id="t-viste">Punto di vista</h2>
+      <div class="viste" id="viste"></div>
+    </section>
+    <section class="gruppo" aria-labelledby="t-sole">
+      <h2 class="gruppo__titolo" id="t-sole">Sole e ombre</h2>
+      <div class="campo">
+        <label for="ora">Ora</label>
+        <output id="ora-valore" for="ora">12:15</output>
+      </div>
+      <input type="range" id="ora" min="5" max="21" step="0.25" value="12.25">
+      <div class="campo campo--colonna">
+        <label for="data">Giorno</label>
+        <select id="data"></select>
+      </div>
+      <p class="piccolo" id="sole-info"></p>
+    </section>
+    <section class="gruppo" aria-labelledby="t-livelli">
+      <h2 class="gruppo__titolo" id="t-livelli">Cosa mostrare</h2>
+      <ul class="livelli" id="livelli"></ul>
+      <p class="piccolo" id="nota-divieti" hidden></p>
+    </section>
+    <section class="gruppo" aria-labelledby="t-punti">
+      <h2 class="gruppo__titolo" id="t-punti">Cosa prevede la proposta</h2>
+      <ol class="elenco-punti" id="elenco-punti"></ol>
+      <p class="piccolo" id="punti-oggi" hidden>Scegli «Con la piazzetta» per vedere i punti della proposta.</p>
+    </section>
+    <section class="gruppo" aria-labelledby="t-strumenti">
+      <h2 class="gruppo__titolo" id="t-strumenti">Strumenti</h2>
+      <div class="strumenti">
+        <button type="button" class="tasto" id="cammina" aria-pressed="false">Cammina</button>
+        <button type="button" class="tasto" id="misura" aria-pressed="false">Misura</button>
+        <button type="button" class="tasto" id="schermo">Schermo intero</button>
+        <button type="button" class="tasto" id="copia">Copia il link</button>
+        <button type="button" class="tasto" id="apri-guida">Come si usa</button>
+      </div>
+    </section>
+    <p class="comandi__piede piccolo">Modello costruito sul rilievo della proposta. Le misure sono indicative. <a href="LICENZE.txt">Licenze</a></p>
+  </aside>
+
+  <div class="punti" id="punti"></div>
+  <div class="misura-etichetta" id="misura-etichetta" hidden></div>
+
+  <div class="bussola" id="bussola" aria-hidden="true"><span class="bussola__ago" id="bussola-ago">N</span></div>
+
+  <div class="cammina-tasti" id="cammina-tasti" hidden>
+    <button type="button" class="cammina-tasti__tasto cammina-tasti__su" data-tasto="avanti" aria-label="Avanti">▲</button>
+    <button type="button" class="cammina-tasti__tasto cammina-tasti__sx" data-tasto="giraSx" aria-label="Gira a sinistra">◀</button>
+    <button type="button" class="cammina-tasti__tasto cammina-tasti__giu" data-tasto="indietro" aria-label="Indietro">▼</button>
+    <button type="button" class="cammina-tasti__tasto cammina-tasti__dx" data-tasto="giraDx" aria-label="Gira a destra">▶</button>
+    <button type="button" class="cammina-tasti__esci" id="esci-cammina">Esci</button>
+  </div>
+
+  <section class="scheda cornice" id="scheda" aria-labelledby="scheda-titolo" hidden>
+    <h2 class="scheda__titolo" id="scheda-titolo" tabindex="-1"></h2>
+    <p class="scheda__testo" id="scheda-testo"></p>
+    <button type="button" class="tasto scheda__chiudi" id="scheda-chiudi">Chiudi</button>
+  </section>
+
+  <div class="guida" id="guida" hidden>
+    <section class="guida__foglio cornice" role="dialog" aria-modal="true" aria-labelledby="guida-titolo">
+      <h2 class="guida__titolo" id="guida-titolo">Come si usa il modello</h2>
+      <ul class="guida__elenco">
+        <li><strong>Girare intorno:</strong> trascina con il mouse o con un dito.</li>
+        <li><strong>Avvicinarsi:</strong> rotella del mouse, oppure due dita che si allargano.</li>
+        <li><strong>Spostarsi:</strong> tasto destro, oppure due dita insieme.</li>
+        <li><strong>Oggi e Con la piazzetta</strong> mostrano il luogo prima e dopo.</li>
+        <li><strong>I numeri sul modello</strong> spiegano gli elementi della proposta.</li>
+        <li><strong>Cammina</strong> ti mette a 1,65 m da terra: tasti W A S D o frecce, oppure i pulsanti sullo schermo.</li>
+        <li><strong>Misura</strong> dà la distanza fra due punti; <strong>l’ora</strong> sposta il sole e le ombre.</li>
+      </ul>
+      <button type="button" class="tasto tasto--pieno" id="guida-inizia">Inizia</button>
+    </section>
+  </div>
+
+  <div class="carica" id="carica">
+    <div class="carica__foglio cornice">
+      <p class="carica__titolo">Carico il modello 3D…</p>
+      <div class="barra" id="barra" role="progressbar" aria-label="Caricamento del modello" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span class="barra__pieno" id="barra-pieno"></span></div>
+      <p class="piccolo" id="carica-stato">Circa 7 MB: su una connessione lenta ci vuole qualche secondo.</p>
+    </div>
+  </div>
+
+  <div class="ripiego" id="ripiego" hidden>
+    <div class="ripiego__foglio">
+      <figure class="cornice cornice--foto">
+        <img loading="lazy" src="../media/img/v4_aerea_dopo-1600.webp" alt="Vista dall’alto della piazzetta proposta in via G. da Procida, fra via Calderai e via Livorno." width="1600" height="900">
+      </figure>
+      <h2 class="ripiego__titolo">Il modello 3D non si può aprire qui</h2>
+      <p id="ripiego-testo">Questo browser non mostra la grafica 3D. Qui sopra c’è la vista dall’alto della proposta.</p>
+      <a class="tasto tasto--pieno" href="../index.html">Torna alla proposta</a>
+    </div>
+  </div>
+</main>
+<noscript><p class="senza-script">Il modello 3D ha bisogno di JavaScript. <a href="../index.html">Torna alla proposta</a></p></noscript>
+<script src="dati/scena.js"></script>
+<script src="visore.js"></script>
+</body>
+</html>
